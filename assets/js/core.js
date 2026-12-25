@@ -85,8 +85,10 @@
   /* ---------------------------- Clipboard ---------------------------- */
   function copy(text, okMsg) {
     function fallback() {
+      var ta;
+      var previousFocus = document.activeElement;
       try {
-        var ta = document.createElement('textarea');
+        ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
@@ -94,10 +96,14 @@
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        var ok = document.execCommand('copy');
-        ta.remove();
-        return ok;
+        return document.execCommand('copy');
       } catch (e) { return false; }
+      finally {
+        if (ta) ta.remove();
+        if (previousFocus && typeof previousFocus.focus === 'function') {
+          try { previousFocus.focus({ preventScroll: true }); } catch (e) {}
+        }
+      }
     }
     return new Promise(function (resolve) {
       if (navigator.clipboard && window.isSecureContext) {
